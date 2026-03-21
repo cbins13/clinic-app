@@ -22,7 +22,7 @@ export default function Login({
 }: Props) {
     return (
         <AuthLayout
-            title="Log in to your account"
+            title="Saint Louis University Clinic"
             description="Enter your username and password below to log in"
         >
             <Head title="Log in" />
