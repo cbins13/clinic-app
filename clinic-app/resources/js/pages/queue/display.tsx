@@ -3,6 +3,7 @@ import { Loader2, RefreshCw, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
 import type { QueueTicketWithDoctor } from '@/types';
 
 type WaitingTicket = QueueTicketWithDoctor & { position: number };
@@ -47,46 +48,50 @@ function ServingCard({ ticket }: { ticket: QueueTicketWithDoctor }) {
     });
 
     return (
-        <div className="flex flex-col items-center gap-3 rounded-2xl border-2 border-green-600 bg-white p-8 shadow-lg">
-            <p className="text-5xl font-extrabold tracking-wider text-green-500 md:text-6xl lg:text-7xl">
-                {ticket.ticket_code}
-            </p>
-            <p className="text-lg font-bold text-[#0f2140]">
-                {ticket.user_type_label}, {ticket.queue_type_label}
-            </p>
-            <p className="text-sm text-gray-500">{formattedDate}</p>
+        <Card className="">
+            <CardContent className="flex flex-col items-center gap-5 p-14 md:p-16 lg:p-20">
+                <p className="text-7xl font-extrabold tracking-wider text-green-500 md:text-8xl lg:text-9xl">
+                    {ticket.ticket_code}
+                </p>
+                <p className="text-2xl font-bold text-[#0f2140] md:text-3xl">
+                    {ticket.user_type_label}, {ticket.queue_type_label}
+                </p>
+                <p className="text-lg text-gray-500">{formattedDate}</p>
 
-            {ticket.latest_doctor_assignment && (
-                <>
-                    <p className="text-xs text-gray-400">Doctor:</p>
-                    <p className="font-bold text-[#0f2140]">
-                        {ticket.latest_doctor_assignment.user.name}
-                    </p>
-                    <DoctorTypeBadge type={ticket.latest_doctor_assignment.doctor_type} />
-                </>
-            )}
+                {ticket.latest_doctor_assignment && (
+                    <>
+                        <p className="text-base text-gray-400">Doctor:</p>
+                        <p className="text-xl font-bold text-[#0f2140]">
+                            {ticket.latest_doctor_assignment.user.name}
+                        </p>
+                        <DoctorTypeBadge type={ticket.latest_doctor_assignment.doctor_type} />
+                    </>
+                )}
 
-            <div className="mt-2 rounded-full bg-[#0f2140] px-6 py-2 text-sm font-bold tracking-wide text-white">
-                CURRENTLY SERVING
-            </div>
-        </div>
+                <div className="mt-4 rounded-full bg-[#0f2140] px-10 py-3 text-base font-bold tracking-wide text-white">
+                    CURRENTLY SERVING
+                </div>
+            </CardContent>
+        </Card>
     );
 }
 
 function EmptyServingCard() {
     return (
-        <div className="flex flex-col items-center gap-4 rounded-2xl border-2 border-green-600 bg-white p-12 shadow-lg">
-            <h3 className="text-xl font-bold text-[#0f2140]">No tickets being served</h3>
-            <Loader2 className="size-8 animate-spin text-[#0f2140]" />
-            <p className="text-sm text-gray-400">Waiting for tickets to be served...</p>
-        </div>
+        <Card className="border-4 border-green-600 shadow-xl">
+            <CardContent className="flex flex-col items-center gap-4 p-14">
+                <h3 className="text-xl font-bold text-[#0f2140]">No tickets being served</h3>
+                <Loader2 className="size-8 animate-spin text-[#0f2140]" />
+                <p className="text-sm text-gray-400">Waiting for tickets to be served...</p>
+            </CardContent>
+        </Card>
     );
 }
 
 function WaitingCard({ ticket }: { ticket: WaitingTicket }) {
     return (
-        <div className="flex min-w-[220px] flex-col items-center gap-2 rounded-xl bg-gray-100 p-5">
-            <p className="text-lg font-extrabold text-[#0f2140]">{ticket.ticket_code}</p>
+        <div className="flex flex-col items-center gap-3 rounded-2xl border bg-white p-10 shadow-sm">
+            <p className="text-xl font-extrabold text-[#0f2140]">{ticket.ticket_code}</p>
             <p className="text-sm text-gray-600">
                 {ticket.user_type_label}, {ticket.queue_type_label}
             </p>
@@ -163,9 +168,11 @@ export default function QueueDisplay({ servingTickets, waitingTickets }: Props) 
                             <EmptyServingCard />
                         </div>
                     ) : (
-                        <div className="mx-auto grid max-w-5xl grid-cols-1 gap-6 md:grid-cols-2">
+                        <div className="mx-auto flex max-w-7xl flex-wrap justify-center gap-8">
                             {servingTickets.map((ticket) => (
-                                <ServingCard key={ticket.id} ticket={ticket} />
+                                <div key={ticket.id} className="w-full max-w-lg flex-1 min-w-[360px]">
+                                    <ServingCard ticket={ticket} />
+                                </div>
                             ))}
                         </div>
                     )}
@@ -173,11 +180,11 @@ export default function QueueDisplay({ servingTickets, waitingTickets }: Props) 
 
                 {/* Waiting Queue */}
                 {waitingTickets.length > 0 && (
-                    <div>
-                        <h2 className="mb-4 text-left text-lg font-bold text-[#0f2140]">
+                    <div className="mx-auto max-w-7xl px-4">
+                        <h2 className="mb-4 text-left text-lg font-bold italic text-[#0f2140]">
                             Waiting Queue
                         </h2>
-                        <div className="flex flex-wrap gap-4">
+                        <div className="grid grid-cols-2 gap-6 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
                             {waitingTickets.map((ticket) => (
                                 <WaitingCard key={ticket.id} ticket={ticket} />
                             ))}
