@@ -3,6 +3,8 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Facades\DB;
 
 class QueueTicket extends Model
@@ -44,8 +46,22 @@ class QueueTicket extends Model
         return self::QUEUE_TYPE_LABELS[$this->queue_type] ?? $this->queue_type;
     }
 
+    public function doctorAssignments(): HasMany
+    {
+        return $this->hasMany(TicketDoctorAssignment::class);
+    }
+
+    public function latestDoctorAssignment(): HasOne
+    {
+        return $this->hasOne(TicketDoctorAssignment::class)->latestOfMany('assigned_at');
+    }
+
     public static function generateTicket(string $userType, string $queueType): self
     {
+        if (QueueSetting::isPaused()) {
+            abort(403, 'The queue is currently paused.');
+        }
+
         return DB::transaction(function () use ($userType, $queueType) {
             $nextSequence = static::where('user_type', $userType)
                 ->where('queue_type', $queueType)

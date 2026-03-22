@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\QueueSetting;
 use App\Models\QueueTicket;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -11,7 +12,9 @@ class QueueTicketController extends Controller
 {
     public function create(): Response
     {
-        return Inertia::render('queue/index');
+        return Inertia::render('queue/index', [
+            'isPaused' => QueueSetting::isPaused(),
+        ]);
     }
 
     public function store(Request $request)

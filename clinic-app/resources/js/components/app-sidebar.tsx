@@ -1,5 +1,5 @@
 import { Link, usePage } from '@inertiajs/react';
-import { LayoutGrid, Shield, Users } from 'lucide-react';
+import { LayoutGrid, ListOrdered, Shield, Users } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavFooter } from '@/components/nav-footer';
 import { NavMain } from '@/components/nav-main';
@@ -24,6 +24,14 @@ const mainNavItems: NavItem[] = [
     },
 ];
 
+const clinicOpsNavItems: NavItem[] = [
+    {
+        title: 'Queue Control',
+        href: '/clinic/queue-control',
+        icon: ListOrdered,
+    },
+];
+
 const adminNavItems: NavItem[] = [
     {
         title: 'User Management',
@@ -40,9 +48,12 @@ const adminNavItems: NavItem[] = [
 const footerNavItems: NavItem[] = [
 ];
 
+const CLINIC_OPS_ROLES = ['Administrator', 'Clerk', 'Doctor (Intern)', 'Doctor (Resident)', 'Nurse'];
+
 export function AppSidebar() {
     const { auth } = usePage().props;
     const isAdmin = auth.roles?.includes('Administrator') ?? false;
+    const hasClinicOps = auth.roles?.some((r: string) => CLINIC_OPS_ROLES.includes(r)) ?? false;
 
     return (
         <Sidebar collapsible="icon" variant="inset">
@@ -60,6 +71,7 @@ export function AppSidebar() {
 
             <SidebarContent>
                 <NavMain items={mainNavItems} />
+                {hasClinicOps && <NavMain items={clinicOpsNavItems} label="Clinic Operations" />}
                 {isAdmin && <NavMain items={adminNavItems} label="Administration" />}
             </SidebarContent>
 

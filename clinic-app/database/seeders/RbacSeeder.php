@@ -13,10 +13,17 @@ class RbacSeeder extends Seeder
 {
     public function run(): void
     {
+        // --- Cleanup legacy roles ---
+        Role::whereIn('name', ['Doctor', 'Doctor(Intern)', 'Doctor(Resident)'])->each(function (Role $role) {
+            $role->modules()->detach();
+            $role->delete();
+        });
+
         // --- Roles ---
         $admin = Role::firstOrCreate(['name' => 'Administrator', 'guard_name' => 'web']);
         $clerk = Role::firstOrCreate(['name' => 'Clerk', 'guard_name' => 'web']);
-        $doctor = Role::firstOrCreate(['name' => 'Doctor', 'guard_name' => 'web']);
+        $doctorIntern = Role::firstOrCreate(['name' => 'Doctor (Intern)', 'guard_name' => 'web']);
+        $doctorResident = Role::firstOrCreate(['name' => 'Doctor (Resident)', 'guard_name' => 'web']);
         $nurse = Role::firstOrCreate(['name' => 'Nurse', 'guard_name' => 'web']);
 
         // --- Module Categories ---
@@ -86,13 +93,21 @@ class RbacSeeder extends Seeder
         ];
         $clerk->modules()->sync($clerkPermissions);
 
-        // Doctor: read dashboard, read reports, read queue
-        $doctorPermissions = [
+        // Doctor (Intern): read dashboard, read+update queue control, read+create+update reports
+        $doctorInternPermissions = [
             $dashboard->id => ['can_create' => false, 'can_read' => true, 'can_update' => false, 'can_delete' => false],
             $queueControl->id => ['can_create' => false, 'can_read' => true, 'can_update' => true, 'can_delete' => false],
             $clinicReports->id => ['can_create' => true, 'can_read' => true, 'can_update' => true, 'can_delete' => false],
         ];
-        $doctor->modules()->sync($doctorPermissions);
+        $doctorIntern->modules()->sync($doctorInternPermissions);
+
+        // Doctor (Resident): read dashboard, read+update queue control, read+create+update reports
+        $doctorResidentPermissions = [
+            $dashboard->id => ['can_create' => false, 'can_read' => true, 'can_update' => false, 'can_delete' => false],
+            $queueControl->id => ['can_create' => false, 'can_read' => true, 'can_update' => true, 'can_delete' => false],
+            $clinicReports->id => ['can_create' => true, 'can_read' => true, 'can_update' => true, 'can_delete' => false],
+        ];
+        $doctorResident->modules()->sync($doctorResidentPermissions);
 
         // Nurse: read dashboard, manage queue
         $nursePermissions = [

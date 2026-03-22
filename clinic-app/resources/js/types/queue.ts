@@ -8,3 +8,23 @@ export type QueueTicket = {
     status: 'waiting' | 'serving' | 'completed' | 'cancelled';
     created_at: string;
 };
+
+export type DoctorAssignment = {
+    id: number;
+    user_id: number;
+    doctor_type: 'intern' | 'resident';
+    assigned_at: string;
+    user: { id: number; name: string };
+};
+
+export type QueueTicketWithDoctor = QueueTicket & {
+    latest_doctor_assignment: DoctorAssignment | null;
+    doctor_assignments: DoctorAssignment[];
+};
+
+export type QueueStats = {
+    waiting: number;
+    serving: number;
+    completed: number;
+    totalToday: number;
+};

@@ -237,11 +237,43 @@ function TicketView({ ticket }: { ticket: QueueTicket }) {
     );
 }
 
-export default function QueueIndex({ ticket }: { ticket?: QueueTicket }) {
+function PausedView() {
+    return (
+        <Card className="border-0 bg-white/95 shadow-2xl backdrop-blur-sm dark:bg-neutral-900/95">
+            <CardContent className="flex flex-col items-center gap-4 p-12">
+                <div className="rounded-full bg-red-100 p-4 dark:bg-red-900/30">
+                    <svg
+                        className="size-12 text-red-600 dark:text-red-400"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                        strokeWidth={2}
+                    >
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M10 9v6m4-6v6m7-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                </div>
+                <h2 className="text-xl font-bold text-[#0f2140] dark:text-white">
+                    Queue is Currently Paused
+                </h2>
+                <p className="text-center text-sm text-gray-500 dark:text-neutral-400">
+                    The medical clinic queue is temporarily paused. Please wait for the queue to resume or contact the clinic staff for assistance.
+                </p>
+            </CardContent>
+        </Card>
+    );
+}
+
+export default function QueueIndex({ ticket, isPaused }: { ticket?: QueueTicket; isPaused?: boolean }) {
     return (
         <QueueLayout>
             <Head title="SLU Medical Clinic Queue" />
-            {ticket ? <TicketView ticket={ticket} /> : <SelectionView />}
+            {isPaused && !ticket ? (
+                <PausedView />
+            ) : ticket ? (
+                <TicketView ticket={ticket} />
+            ) : (
+                <SelectionView />
+            )}
         </QueueLayout>
     );
 }
