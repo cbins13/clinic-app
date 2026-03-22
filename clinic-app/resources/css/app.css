@@ -141,3 +141,39 @@
         @apply bg-background text-foreground;
     }
 }
+
+@media print {
+    @page {
+        size: 80mm auto;
+        margin: 4mm;
+    }
+
+    body * {
+        visibility: hidden;
+    }
+
+    #ticket-printable,
+    #ticket-printable * {
+        visibility: visible;
+    }
+
+    #ticket-printable {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 72mm;
+        padding: 2mm;
+        font-family: 'Courier New', monospace;
+    }
+
+    #ticket-printable h2 {
+        font-size: 12pt;
+        margin-bottom: 4mm;
+        text-align: center;
+        font-weight: bold;
+    }
+
+    #ticket-printable p {
+        text-align: center;
+    }
+}

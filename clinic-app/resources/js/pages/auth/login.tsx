@@ -13,12 +13,10 @@ import { store } from '@/routes/login';
 
 type Props = {
     status?: string;
-    canRegister: boolean;
 };
 
 export default function Login({
-    status,
-    canRegister,
+    status
 }: Props) {
     return (
         <AuthLayout
@@ -84,14 +82,11 @@ export default function Login({
                             </Button>
                         </div>
 
-                        {canRegister && (
-                            <div className="text-center text-sm text-muted-foreground">
-                                Don't have an account?{' '}
-                                <TextLink href={register()} tabIndex={5}>
-                                    Sign up
-                                </TextLink>
-                            </div>
-                        )}
+                        <div className="text-center">
+                            <TextLink href="/medical-clinic-queue" tabIndex={6}>
+                                Go to Medical Clinic Queue
+                            </TextLink>
+                        </div>
                     </>
                 )}
             </Form>
